@@ -1,23 +1,430 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2103.13">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 17.0px Times; color: #fc5708; -webkit-text-stroke: #e7e66b; background-color: #ffffff; background-color: rgba(255, 255, 255, 0)}
-    span.s1 {font-kerning: none}
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wedding Guest Manager</title>
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-<p class="p1"><span class="s1">&lt;!DOCTYPE html&gt;</span></p>
-<p class="p1"><span class="s1">&lt;html&gt;</span></p>
-<p class="p1"><span class="s1">&lt;body&gt;</span></p>
-<p class="p1"><span class="s1">&lt;h1&gt;Hello World&lt;/h1&gt;</span></p>
-<p class="p1"><span class="s1">&lt;p&gt;I'm hosted with GitHub Pages.&lt;/p&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/body&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/html&gt;</span></p>
+  <div id="app">
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar">
+      <div class="sidebar-header">
+        <h1>Wedding Guest Manager</h1>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#" data-view="dashboard" class="active"><span class="nav-icon">&#9633;</span> Dashboard</a></li>
+        <li><a href="#" data-view="guests"><span class="nav-icon">&#9829;</span> Guest List</a></li>
+        <li><a href="#" data-view="events"><span class="nav-icon">&#9734;</span> Events</a></li>
+        <li><a href="#" data-view="seating"><span class="nav-icon">&#9632;</span> Seating Chart</a></li>
+        <li><a href="#" data-view="meals"><span class="nav-icon">&#9832;</span> Meals &amp; Dietary</a></li>
+        <li><a href="#" data-view="budget"><span class="nav-icon">&#36;</span> Budget</a></li>
+        <li><a href="#" data-view="import-export"><span class="nav-icon">&#8644;</span> Import / Export</a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <button id="btn-hamburger" class="hamburger" aria-label="Toggle menu">&#9776;</button>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+
+      <!-- ==================== DASHBOARD ==================== -->
+      <section id="view-dashboard" class="view active">
+        <header class="view-header">
+          <h2>Dashboard</h2>
+        </header>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-number" id="stat-total">0</div>
+            <div class="stat-label">Total Guests</div>
+          </div>
+          <div class="stat-card stat-confirmed">
+            <div class="stat-number" id="stat-confirmed">0</div>
+            <div class="stat-label">Confirmed</div>
+          </div>
+          <div class="stat-card stat-declined">
+            <div class="stat-number" id="stat-declined">0</div>
+            <div class="stat-label">Declined</div>
+          </div>
+          <div class="stat-card stat-pending">
+            <div class="stat-number" id="stat-pending">0</div>
+            <div class="stat-label">Awaiting RSVP</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="stat-attending">0</div>
+            <div class="stat-label">Attending (inc. +1s)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="stat-plusones">0</div>
+            <div class="stat-label">Plus Ones</div>
+          </div>
+        </div>
+
+        <div class="dashboard-row">
+          <div class="card">
+            <h3>RSVP Progress</h3>
+            <div class="progress-bar-container">
+              <div class="progress-bar" id="rsvp-progress-bar"></div>
+            </div>
+            <p class="progress-text" id="rsvp-progress-text">0% responded</p>
+          </div>
+          <div class="card">
+            <h3>Meal Breakdown</h3>
+            <div id="meal-breakdown-chart" class="breakdown-list"></div>
+          </div>
+        </div>
+
+        <div class="dashboard-row">
+          <div class="card">
+            <h3>Guest Groups</h3>
+            <div id="group-breakdown" class="breakdown-list"></div>
+          </div>
+          <div class="card">
+            <h3>Recent Activity</h3>
+            <div id="recent-activity" class="activity-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== GUEST LIST ==================== -->
+      <section id="view-guests" class="view">
+        <header class="view-header">
+          <h2>Guest List</h2>
+          <div class="view-actions">
+            <input type="text" id="guest-search" placeholder="Search guests..." class="search-input">
+            <select id="guest-filter-rsvp" class="filter-select">
+              <option value="">All RSVP</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="declined">Declined</option>
+              <option value="pending">Pending</option>
+              <option value="invited">Invited</option>
+            </select>
+            <select id="guest-filter-group" class="filter-select">
+              <option value="">All Groups</option>
+            </select>
+            <button id="btn-add-guest" class="btn btn-primary">+ Add Guest</button>
+          </div>
+        </header>
+        <div class="table-wrapper">
+          <table id="guest-table">
+            <thead>
+              <tr>
+                <th data-sort="name">Name <span class="sort-arrow"></span></th>
+                <th data-sort="group">Group <span class="sort-arrow"></span></th>
+                <th data-sort="rsvp">RSVP <span class="sort-arrow"></span></th>
+                <th data-sort="plusOne">+1 <span class="sort-arrow"></span></th>
+                <th data-sort="meal">Meal <span class="sort-arrow"></span></th>
+                <th data-sort="table">Table <span class="sort-arrow"></span></th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="guest-table-body"></tbody>
+          </table>
+        </div>
+        <div id="guest-count-footer" class="table-footer"></div>
+      </section>
+
+      <!-- ==================== EVENTS ==================== -->
+      <section id="view-events" class="view">
+        <header class="view-header">
+          <h2>Events</h2>
+          <div class="view-actions">
+            <button id="btn-add-event" class="btn btn-primary">+ Add Event</button>
+          </div>
+        </header>
+        <div id="events-list" class="events-grid"></div>
+      </section>
+
+      <!-- ==================== SEATING CHART ==================== -->
+      <section id="view-seating" class="view">
+        <header class="view-header">
+          <h2>Seating Chart</h2>
+          <div class="view-actions">
+            <button id="btn-add-table" class="btn btn-primary">+ Add Table</button>
+            <button id="btn-auto-seat" class="btn btn-secondary">Auto-Assign Unseated</button>
+          </div>
+        </header>
+        <div class="seating-layout">
+          <div id="seating-tables" class="seating-tables-grid"></div>
+          <div id="unseated-guests" class="unseated-panel">
+            <h3>Unseated Guests</h3>
+            <div id="unseated-list" class="unseated-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MEALS & DIETARY ==================== -->
+      <section id="view-meals" class="view">
+        <header class="view-header">
+          <h2>Meals &amp; Dietary Requirements</h2>
+        </header>
+        <div class="dashboard-row">
+          <div class="card">
+            <h3>Meal Choices Summary</h3>
+            <div id="meal-summary" class="breakdown-list"></div>
+          </div>
+          <div class="card">
+            <h3>Dietary Restrictions &amp; Allergies</h3>
+            <div id="dietary-summary" class="breakdown-list"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top: 1rem;">
+          <h3>Guests with Special Requirements</h3>
+          <table id="dietary-table" class="full-width">
+            <thead>
+              <tr>
+                <th>Guest</th>
+                <th>Meal Choice</th>
+                <th>Dietary Restrictions</th>
+                <th>Allergies</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="dietary-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== BUDGET ==================== -->
+      <section id="view-budget" class="view">
+        <header class="view-header">
+          <h2>Budget Tracker</h2>
+        </header>
+        <div class="budget-settings card">
+          <h3>Per-Guest Costs</h3>
+          <div class="budget-inputs">
+            <label>Venue/Catering per head: $<input type="number" id="cost-per-head" value="0" min="0" step="1"></label>
+            <label>Favors per guest: $<input type="number" id="cost-favors" value="0" min="0" step="1"></label>
+            <label>Other per guest: $<input type="number" id="cost-other" value="0" min="0" step="1"></label>
+          </div>
+        </div>
+        <div class="stats-grid" style="margin-top:1rem;">
+          <div class="stat-card">
+            <div class="stat-number" id="budget-total-guests">0</div>
+            <div class="stat-label">Attending Guests</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="budget-cost-per">$0</div>
+            <div class="stat-label">Cost Per Guest</div>
+          </div>
+          <div class="stat-card stat-confirmed">
+            <div class="stat-number" id="budget-estimated">$0</div>
+            <div class="stat-label">Estimated Total</div>
+          </div>
+          <div class="stat-card stat-pending">
+            <div class="stat-number" id="budget-if-all">$0</div>
+            <div class="stat-label">If All Pending Accept</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== IMPORT / EXPORT ==================== -->
+      <section id="view-import-export" class="view">
+        <header class="view-header">
+          <h2>Import / Export</h2>
+        </header>
+        <div class="dashboard-row">
+          <div class="card">
+            <h3>Import from CSV</h3>
+            <p>Export your Google Sheet as CSV, then import it here. The importer will auto-map columns.</p>
+            <div class="import-zone" id="import-drop-zone">
+              <p>Drag &amp; drop a CSV file here, or click to browse</p>
+              <input type="file" id="csv-file-input" accept=".csv" style="display:none;">
+            </div>
+            <div id="import-preview" style="display:none;">
+              <h4>Column Mapping</h4>
+              <div id="column-mapping"></div>
+              <button id="btn-confirm-import" class="btn btn-primary" style="margin-top:1rem;">Import Guests</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Export</h3>
+            <p>Download your guest list data.</p>
+            <div class="export-buttons">
+              <button id="btn-export-csv" class="btn btn-secondary">Export as CSV</button>
+              <button id="btn-export-json" class="btn btn-secondary">Export as JSON (backup)</button>
+            </div>
+            <h3 style="margin-top:1.5rem;">Data Management</h3>
+            <button id="btn-clear-data" class="btn btn-danger">Clear All Data</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Guest Modal -->
+  <div id="modal-guest" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-guest-title">Add Guest</h3>
+        <button class="modal-close" data-modal="modal-guest">&times;</button>
+      </div>
+      <form id="guest-form" class="modal-body">
+        <div class="form-row">
+          <label>First Name *<input type="text" id="gf-first" required></label>
+          <label>Last Name *<input type="text" id="gf-last" required></label>
+        </div>
+        <div class="form-row">
+          <label>Email<input type="email" id="gf-email"></label>
+          <label>Phone<input type="tel" id="gf-phone"></label>
+        </div>
+        <div class="form-row">
+          <label>Group
+            <div class="combo-input">
+              <input type="text" id="gf-group" list="group-datalist" placeholder="e.g. Bride's Family">
+              <datalist id="group-datalist"></datalist>
+            </div>
+          </label>
+          <label>RSVP Status
+            <select id="gf-rsvp">
+              <option value="pending">Pending</option>
+              <option value="invited">Invited</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="declined">Declined</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Address<input type="text" id="gf-address"></label>
+        </div>
+        <div class="form-row">
+          <label>Meal Choice
+            <select id="gf-meal">
+              <option value="">-- Not Selected --</option>
+              <option value="chicken">Chicken</option>
+              <option value="beef">Beef</option>
+              <option value="fish">Fish</option>
+              <option value="vegetarian">Vegetarian</option>
+              <option value="vegan">Vegan</option>
+              <option value="kids">Kids Meal</option>
+            </select>
+          </label>
+          <label>Table Assignment
+            <select id="gf-table">
+              <option value="">-- Unassigned --</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Dietary Restrictions<input type="text" id="gf-dietary" placeholder="e.g. gluten-free, halal, kosher"></label>
+          <label>Allergies<input type="text" id="gf-allergies" placeholder="e.g. nuts, shellfish, dairy"></label>
+        </div>
+        <div class="form-row">
+          <label class="checkbox-label"><input type="checkbox" id="gf-plusone"> Has Plus One</label>
+        </div>
+        <div id="plusone-fields" style="display:none;">
+          <div class="form-row">
+            <label>+1 Name<input type="text" id="gf-plusone-name"></label>
+            <label>+1 Meal
+              <select id="gf-plusone-meal">
+                <option value="">-- Not Selected --</option>
+                <option value="chicken">Chicken</option>
+                <option value="beef">Beef</option>
+                <option value="fish">Fish</option>
+                <option value="vegetarian">Vegetarian</option>
+                <option value="vegan">Vegan</option>
+                <option value="kids">Kids Meal</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>+1 Dietary<input type="text" id="gf-plusone-dietary"></label>
+            <label>+1 Allergies<input type="text" id="gf-plusone-allergies"></label>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Notes<textarea id="gf-notes" rows="2"></textarea></label>
+        </div>
+        <input type="hidden" id="gf-id">
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal="modal-guest">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-guest">Save Guest</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Event Modal -->
+  <div id="modal-event" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-event-title">Add Event</h3>
+        <button class="modal-close" data-modal="modal-event">&times;</button>
+      </div>
+      <form id="event-form" class="modal-body">
+        <div class="form-row">
+          <label>Event Name *<input type="text" id="ef-name" required placeholder="e.g. Ceremony, Reception"></label>
+        </div>
+        <div class="form-row">
+          <label>Date<input type="date" id="ef-date"></label>
+          <label>Time<input type="time" id="ef-time"></label>
+        </div>
+        <div class="form-row">
+          <label>Location<input type="text" id="ef-location"></label>
+        </div>
+        <div class="form-row">
+          <label>Description<textarea id="ef-description" rows="2"></textarea></label>
+        </div>
+        <div class="form-row">
+          <label>Invite All Guests? <select id="ef-invite-all"><option value="yes">Yes</option><option value="no">No - I'll select guests</option></select></label>
+        </div>
+        <input type="hidden" id="ef-id">
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal="modal-event">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Table Modal -->
+  <div id="modal-table" class="modal-overlay">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="modal-table-title">Add Table</h3>
+        <button class="modal-close" data-modal="modal-table">&times;</button>
+      </div>
+      <form id="table-form" class="modal-body">
+        <div class="form-row">
+          <label>Table Name *<input type="text" id="tf-name" required placeholder="e.g. Table 1, Head Table"></label>
+        </div>
+        <div class="form-row">
+          <label>Capacity<input type="number" id="tf-capacity" value="10" min="1" max="50"></label>
+        </div>
+        <input type="hidden" id="tf-id">
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal="modal-table">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Table</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="modal-confirm" class="modal-overlay">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>Confirm</h3>
+        <button class="modal-close" data-modal="modal-confirm">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-modal="modal-confirm">Cancel</button>
+        <button class="btn btn-danger" id="btn-confirm-action">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <script src="js/app.js"></script>
 </body>
 </html>
